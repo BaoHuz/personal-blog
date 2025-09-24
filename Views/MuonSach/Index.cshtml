@@ -1,0 +1,65 @@
+﻿@model IEnumerable<QuanLiThuVien.Models.MuonSach>
+
+@{
+    var user = Session["NguoiDung"] as QuanLiThuVien.Models.NguoiDung;
+    var isAdmin = user != null && user.LoaiNguoiDung == "Admin";
+}
+
+<h2 class="text-center text-primary">Danh sách Mượn Sách</h2>
+
+<table class="table table-hover table-bordered table-striped">
+    <thead class="thead-dark">
+        <tr>
+            <th>Mã Mượn</th>
+            <th class="text-center">Hình Ảnh</th>
+            <th>Mã Sách</th>
+            <th>Mã Độc Giả</th>
+            <th>Họ Tên</th>
+            <th>Số Lượng</th>
+            <th>Ngày Mượn</th>
+            <th>Ngày Trả</th>
+            <th>Tình Trạng</th>
+            @if (isAdmin)
+            {
+                <th class="text-center">Thao tác</th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaMuon</td>
+                <td class="text-center">
+                    <img src="@Url.Content("~/Uploads/" + (string.IsNullOrEmpty(item.Sach?.HinhAnh) ? "default.jpg" : item.Sach.HinhAnh))" alt="Ảnh sách" style="width: 60px; height: 80px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(52,152,219,0.10);" />
+                </td>
+                <td>@item.MaSach</td>
+                <td>@item.MaDocGia</td>
+                <td>@item.DocGia.HoTen</td>
+                <td>@item.SoLuong</td>
+                <td>@item.NgayMuon.ToString("dd/MM/yyyy")</td>
+                <td>@item.NgayTra.ToString("dd/MM/yyyy")</td>
+                <td>@item.TinhTrang</td>
+                @if (isAdmin)
+                {
+                    <td class="text-center">
+                        @Html.ActionLink("Chi tiết", "Details", new { id = item.MaMuon }, new { @class = "btn btn-info btn-sm" })
+
+                        @Html.ActionLink("Sửa", "Edit", new { id = item.MaMuon }, new { @class = "btn btn-warning btn-sm" })
+
+                        @Html.ActionLink("Xóa", "Delete", new { id = item.MaMuon }, new { @class = "btn btn-danger btn-sm" })
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isAdmin)
+{
+    <div class="text-end">
+        <a href="@Url.Action("Create")" class="btn btn-success">
+            <i class="fas fa-plus"></i> Thêm Mượn Sách
+        </a>
+    </div>
+}

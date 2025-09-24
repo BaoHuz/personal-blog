@@ -1,0 +1,301 @@
+﻿@model QuanLiThuVien.Models.NguoiDung
+
+@{
+    ViewBag.Title = "Đăng ký";
+}
+
+<style>
+    .register-container {
+        max-width: 500px;
+        background: #ffffff;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        margin: 0 auto;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.2);
+        }
+
+    .btn-primary {
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 1rem;
+        width: 100%;
+    }
+
+    .text-danger {
+        font-size: 0.85rem;
+    }
+
+    .password-container {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: #6c757d;
+    }
+
+    .password-feedback {
+        font-size: 0.85rem;
+        margin-top: 5px;
+        padding: 8px;
+        border-radius: 4px;
+        display: none;
+    }
+
+        .password-feedback.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .password-feedback.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+    .email-feedback {
+        font-size: 0.85rem;
+        margin-top: 5px;
+        padding: 8px;
+        border-radius: 4px;
+        display: none;
+    }
+
+        .email-feedback.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .email-feedback.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+    .phone-feedback {
+        font-size: 0.85rem;
+        margin-top: 5px;
+        padding: 8px;
+        border-radius: 4px;
+        display: none;
+    }
+
+        .phone-feedback.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .phone-feedback.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+</style>
+
+<div class="register-container">
+    <h2 class="text-center mb-4">Đăng ký tài khoản</h2>
+
+    @using (Html.BeginForm("Register", "NguoiDung", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <!-- Tài khoản -->
+        <div class="form-group mb-3">
+            @Html.TextBoxFor(m => m.TaiKhoan, new { @class = "form-control", placeholder = "Tên tài khoản" })
+            @Html.ValidationMessageFor(m => m.TaiKhoan, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Mật khẩu -->
+        <div class="form-group mb-3">
+            <div class="password-container">
+                @Html.PasswordFor(m => m.MatKhau, new
+                {
+                    @class = "form-control",
+                    placeholder = "Mật khẩu",
+                    id = "password",
+                    pattern = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
+                    title = "Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt"
+                })
+                <span class="toggle-password" onclick="togglePassword('password', this)">👁️</span>
+            </div>
+            <div id="passwordFeedback" class="password-feedback"></div>
+            @Html.ValidationMessageFor(m => m.MatKhau, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Xác nhận mật khẩu -->
+        <div class="form-group mb-3">
+            <div class="password-container">
+                <input type="password" name="XacNhanMatKhau" class="form-control" placeholder="Xác nhận mật khẩu" id="confirmPassword" />
+                <span class="toggle-password" onclick="togglePassword('confirmPassword', this)">👁️</span>
+            </div>
+            @if (ViewBag.ConfirmPasswordError != null)
+            {
+                <span class="text-danger">@ViewBag.ConfirmPasswordError</span>
+            }
+        </div>
+
+        <!-- Họ tên -->
+        <div class="form-group mb-3">
+            @Html.TextBoxFor(m => m.HoTen, new { @class = "form-control", placeholder = "Họ và tên" })
+            @Html.ValidationMessageFor(m => m.HoTen, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Email -->
+        <div class="form-group mb-3">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email", id = "email", type = "email" })
+            <div id="emailFeedback" class="email-feedback"></div>
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Số điện thoại -->
+        <div class="form-group mb-3">
+            @Html.TextBoxFor(m => m.SoDienThoai, new
+            {
+                @class = "form-control",
+                placeholder = "Số điện thoại",
+                id = "phone",
+                pattern = "^[0-9]{10}$",
+                title = "Số điện thoại phải có đúng 10 chữ số"
+            })
+            <div id="phoneFeedback" class="phone-feedback"></div>
+            @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Địa chỉ -->
+        <div class="form-group mb-3">
+            @Html.DropDownListFor(m => m.DiaChi, new SelectList(ViewBag.DanhSachTinh), "Địa chỉ (Tỉnh/Thành)", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger" })
+        </div>
+
+        <!-- Nút đăng ký -->
+        <button type="submit" class="btn btn-primary">Đăng ký</button>
+
+        <!-- Liên kết đến đăng nhập -->
+        <p class="text-center mt-3">
+            Đã có tài khoản? @Html.ActionLink("Đăng nhập", "Login", "NguoiDung", null, new { @class = "text-primary text-decoration-none" })
+        </p>
+    }
+</div>
+
+<!-- Script ẩn/hiện mật khẩu và kiểm tra điều kiện -->
+<script>
+    function togglePassword(id, icon) {
+        const field = document.getElementById(id);
+        if (field.type === "password") {
+            field.type = "text";
+            icon.textContent = "🙈";
+        } else {
+            field.type = "password";
+            icon.textContent = "👁️";
+        }
+    }
+
+    const password = document.getElementById('password');
+    const passwordFeedback = document.getElementById('passwordFeedback');
+    const email = document.getElementById('email');
+    const emailFeedback = document.getElementById('emailFeedback');
+    const phone = document.getElementById('phone');
+    const phoneFeedback = document.getElementById('phoneFeedback');
+
+    function updatePasswordFeedback() {
+        const value = password.value;
+        const missingRequirements = [];
+
+        if (value.length < 8) missingRequirements.push("độ dài tối thiểu 8 ký tự");
+        if (!/[a-z]/.test(value)) missingRequirements.push("chữ thường");
+        if (!/[A-Z]/.test(value)) missingRequirements.push("chữ hoa");
+        if (!/[0-9]/.test(value)) missingRequirements.push("số");
+        if (!/[!#$%^&*(),.?":{}|<>]/.test(value)) missingRequirements.push("ký tự đặc biệt");
+
+        if (missingRequirements.length > 0) {
+            passwordFeedback.textContent = "Mật khẩu cần thêm: " + missingRequirements.join(", ");
+            passwordFeedback.className = "password-feedback error";
+            passwordFeedback.style.display = "block";
+        } else {
+            passwordFeedback.textContent = "Mật khẩu đã đáp ứng đủ các yêu cầu!";
+            passwordFeedback.className = "password-feedback success";
+            passwordFeedback.style.display = "block";
+        }
+    }
+
+    function validateEmail(email) {
+        if (email.length > 254) return false;
+        if (email.indexOf(' ') !== -1) return false;
+
+        var parts = email.split(String.fromCharCode(64));
+        if (parts.length !== 2) return false;
+
+        var username = parts[0];
+        var domain = parts[1];
+
+        if (!/^[a-zA-Z0-9._-]+$/.test(username)) return false;
+        if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) return false;
+
+        var validTLDs = ['.com', '.org', '.net', '.edu', '.gov', '.vn', '.co', '.io', '.info', '.biz'];
+        return validTLDs.some(function (tld) {
+            return domain.toLowerCase().endsWith(tld);
+        });
+    }
+
+    function updateEmailFeedback() {
+        const value = email.value;
+
+        if (!value) {
+            emailFeedback.style.display = "none";
+        } else if (!validateEmail(value)) {
+            emailFeedback.textContent = "Email không hợp lệ. Email phải có định dạng: username@domain.com";
+            emailFeedback.className = "email-feedback error";
+            emailFeedback.style.display = "block";
+        } else {
+            emailFeedback.style.display = "none";
+        }
+    }
+
+    function updatePhoneFeedback() {
+        const value = phone.value;
+
+        if (!value) {
+            phoneFeedback.style.display = "none";
+        } else if (!/^[0-9]{10}$/.test(value)) {
+            phoneFeedback.textContent = "Số điện thoại phải có đúng 10 chữ số";
+            phoneFeedback.className = "phone-feedback error";
+            phoneFeedback.style.display = "block";
+        } else {
+            phoneFeedback.style.display = "none";
+        }
+    }
+
+    password.addEventListener('input', function () {
+        updatePasswordFeedback();
+    });
+
+    email.addEventListener('input', function () {
+        updateEmailFeedback();
+    });
+
+    phone.addEventListener('input', function () {
+        updatePhoneFeedback();
+    });
+
+    // Ẩn thông báo khi trang được tải
+    emailFeedback.style.display = "none";
+    phoneFeedback.style.display = "none";
+</script>

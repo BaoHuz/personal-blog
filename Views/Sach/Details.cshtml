@@ -1,0 +1,374 @@
+﻿@model QuanLiThuVien.Models.Sach
+
+@{
+    ViewBag.Title = "Chi tiết Sách";
+    var user = Session["NguoiDung"] as QuanLiThuVien.Models.NguoiDung;
+    var isAdmin = user != null && user.LoaiNguoiDung == "Admin";
+    var isLoggedIn = user != null;
+}
+
+<div class="container">
+    <h2 class="text-center text-primary mb-4">Chi tiết Sách</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow" style="background-color: #f8f9fa;">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Cột ảnh -->
+                        <div class="col-md-4 text-center">
+                            <img src="~/Uploads/@Model.HinhAnh" alt="@Model.TenSach" class="img-fluid rounded" style="max-width: 200px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); border: 1px solid #dee2e6;" />
+                        </div>
+
+                        <!-- Cột thông tin -->
+                        <div class="col-md-8">
+                            <h4 class="mb-4 text-primary">@Model.TenSach</h4>
+                            <dl class="row">
+                                <dt class="col-sm-4"><i class="fas fa-barcode"></i> Mã Sách:</dt>
+                                <dd class="col-sm-8">@Model.MaSach</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-user"></i> Tác Giả:</dt>
+                                <dd class="col-sm-8">@Model.TacGia</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-bookmark"></i> Thể Loại:</dt>
+                                <dd class="col-sm-8">@Model.TheLoai</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-calendar"></i> Năm Xuất Bản:</dt>
+                                <dd class="col-sm-8">@Model.NamXuatBan</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-info-circle"></i> Tình Trạng:</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.TinhTrang == "Có sẵn")
+                                    {
+                                        <span class="badge bg-success">@Model.TinhTrang</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@Model.TinhTrang</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-align-left"></i> Mô Tả:</dt>
+                                <dd class="col-sm-8">
+                                    @if (string.IsNullOrEmpty(Model.MoTa))
+                                    {
+                                        <span class="text-muted">Chưa có mô tả</span>
+                                    }
+                                    else
+                                    {
+                                        <p style="white-space: pre-wrap; margin-bottom: 0;">@Model.MoTa</p>
+                                    }
+                                </dd>
+                            </dl>
+
+                            <div class="text-center mt-4">
+                                @if (isAdmin)
+                                {
+                                    @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.MaSach }, new { @class = "btn btn-warning" })
+
+                                }
+
+                                @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-secondary" })
+
+
+                                <button class="btn btn-success" onclick="handleMuonClick()">
+                                    <i class="fas fa-book"></i> Mượn
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phần bình luận -->
+            <div class="card shadow mt-4" style="background-color: #f8f9fa;">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Bình luận</h5>
+
+                    <!-- Form thêm bình luận -->
+                    @if (isLoggedIn)
+                    {
+                        <form id="commentForm" class="mb-4">
+                            <div class="form-group">
+                                <textarea class="form-control" id="commentText" rows="3" placeholder="Viết bình luận của bạn..."></textarea>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div>
+                                    <button type="button" class="btn btn-light btn-sm" id="emojiButton">
+                                        😊
+                                    </button>
+                                    <div id="emojiPicker" style="display: none; position: absolute; z-index: 1; background: white; border: 1px solid #ccc; padding: 5px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                                        <!-- Emojis here -->
+                                        <span>😊</span><span>😂</span><span>😍</span><span>👍</span><span>❤️</span><span>😢</span><span>🎉</span><span>🔥</span>
+                                        <span>🍕</span><span>🍔</span><span>☕</span><span>🐱</span><span>🐶</span><span>🌟</span><span>💡</span><span>💯</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Gửi bình luận
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Vui lòng <a href="/NguoiDung/Login">đăng nhập</a> để bình luận
+                        </div>
+                    }
+
+                    <!-- Danh sách bình luận -->
+                    <div id="commentsList">
+                        <!-- Bình luận mẫu -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Form xác nhận mượn ở giữa màn hình -->
+<div id="overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); z-index: 9999; justify-content: center; align-items: center;">
+    <div class="card shadow" style="width: 400px; background-color: #f8f9fa;">
+        <div class="card-body">
+            <h4 class="text-center mb-4">Xác nhận mượn sách</h4>
+            <form id="muonForm" action="@Url.Action("Muon", "MuonSach")" method="post">
+                @Html.Hidden("MaSach", Model.MaSach)
+
+                <div class="form-group mb-3">
+                    <label for="SoLuong"><i class="fas fa-book"></i> Bạn muốn mượn bao nhiêu cuốn?</label>
+                    <input type="number" id="SoLuong" name="SoLuong" min="1" required class="form-control text-center" />
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Xác nhận
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="hideConfirm()">
+                        <i class="fas fa-times"></i> Hủy
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showConfirm() {
+        document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function hideConfirm() {
+        document.getElementById('overlay').style.display = 'none';
+    }
+
+    function handleMuonClick() {
+        var isLoggedIn = @(isLoggedIn.ToString().ToLower());
+        if (isLoggedIn) {
+            showConfirm();
+        } else {
+            var returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = '/NguoiDung/Login?returnUrl=' + returnUrl;
+        }
+    }
+
+    // Hàm chuyển đổi thời gian
+    function getTimeAgo(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+
+        let interval = seconds / 31536000;
+        if (interval > 1) return Math.floor(interval) + ' năm trước';
+
+        interval = seconds / 2592000;
+        if (interval > 1) return Math.floor(interval) + ' tháng trước';
+
+        interval = seconds / 86400;
+        if (interval > 1) return Math.floor(interval) + ' ngày trước';
+
+        interval = seconds / 3600;
+        if (interval > 1) return Math.floor(interval) + ' giờ trước';
+
+        interval = seconds / 60;
+        if (interval > 1) return Math.floor(interval) + ' phút trước';
+
+        return 'Vừa xong';
+    }
+
+    // Hàm cập nhật thời gian cho tất cả bình luận
+    function updateAllCommentsTime() {
+        const comments = document.querySelectorAll('.comment-time');
+        comments.forEach(comment => {
+            const timestamp = parseInt(comment.getAttribute('data-timestamp'));
+            comment.textContent = getTimeAgo(new Date(timestamp));
+        });
+    }
+
+    // Cập nhật thời gian mỗi phút
+    setInterval(updateAllCommentsTime, 60000);
+
+    // Tính toán đường dẫn ảnh đại diện người dùng ở phía server
+    const userAvatarUrl = '@(user?.AnhDaiDien != null && user?.AnhDaiDien != "" ? Url.Content("~/Uploads/AnhDaiDien/" + user.AnhDaiDien) : Url.Content("~/Images/default-avatar.png"))';
+
+    // Xử lý form bình luận
+    document.getElementById('commentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const commentText = document.getElementById('commentText').value;
+        if (!commentText.trim()) {
+            alert('Vui lòng nhập nội dung bình luận!');
+            return;
+        }
+
+        const now = new Date();
+        const timestamp = now.getTime();
+
+        // Sử dụng đường dẫn avatar đã tính toán
+        const avatarUrl = userAvatarUrl;
+
+        // Tạo bình luận mới
+        const newComment = document.createElement('div');
+        newComment.className = 'comment-item border-bottom pb-3 mb-3';
+        newComment.innerHTML = `
+            <div class="d-flex">
+                <div class="flex-shrink-0">
+                    <img src="${avatarUrl}" class="rounded-circle" alt="User Avatar" style="width: 40px; height: 40px; object-fit: cover;">
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">@(user?.HoTen ?? "Người dùng")</h6>
+                        <small class="text-muted comment-time" data-timestamp="${timestamp}">Vừa xong</small>
+                    </div>
+                    <p class="mb-1">${commentText}</p>
+                </div>
+            </div>
+        `;
+
+        // Thêm bình luận mới vào đầu danh sách
+        const commentsList = document.getElementById('commentsList');
+        commentsList.insertBefore(newComment, commentsList.firstChild);
+
+        // Xóa nội dung trong textarea
+        document.getElementById('commentText').value = '';
+
+        // Hiển thị thông báo thành công
+        alert('Bình luận đã được đăng thành công!');
+    });
+
+    // Cập nhật thời gian cho các bình luận mẫu và sử dụng avatar placeholder
+    document.addEventListener('DOMContentLoaded', function() {
+        const sampleComments = document.querySelectorAll('.comment-item');
+        sampleComments.forEach(comment => {
+            const timeElement = comment.querySelector('.text-muted');
+            if (timeElement) {
+                const randomTime = new Date(Date.now() - Math.random() * 86400000); // Random trong 24h
+                timeElement.classList.add('comment-time');
+                timeElement.setAttribute('data-timestamp', randomTime.getTime());
+                timeElement.textContent = getTimeAgo(randomTime);
+            }
+
+            // Cập nhật avatar cho bình luận mẫu (vẫn dùng placeholder)
+            const imgElement = comment.querySelector('.flex-shrink-0 img');
+            if (imgElement) {
+                 imgElement.src = userAvatarUrl; // Sử dụng avatar của người dùng đăng nhập cho mẫu tạm
+                 imgElement.style = "width: 40px; height: 40px; object-fit: cover;";
+            }
+             // Xóa border dưới của item bình luận mẫu
+             comment.style.borderBottom = 'none';
+        });
+         // Thêm border dưới cho danh sách bình luận nếu có mẫu
+        if(sampleComments.length > 0) {
+            document.getElementById('commentsList').style.borderBottom = '1px solid #e0e0e0';
+            document.getElementById('commentsList').style.paddingBottom = '15px';
+        }
+    });
+
+    // JavaScript cho Emoji Picker
+    const emojiButton = document.getElementById('emojiButton');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const commentTextarea = document.getElementById('commentText');
+
+    emojiButton.addEventListener('click', function() {
+        emojiPicker.style.display = emojiPicker.style.display === 'none' ? 'block' : 'none';
+    });
+
+    emojiPicker.querySelectorAll('span').forEach(emoji => {
+        emoji.style.cursor = 'pointer';
+        emoji.style.margin = '2px';
+        emoji.style.fontSize = '1.2em';
+        emoji.addEventListener('click', function() {
+            commentTextarea.value += emoji.textContent;
+             // Optional: hide picker after selection
+             // emojiPicker.style.display = 'none';
+        });
+    });
+
+     // Hide emoji picker when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!emojiButton.contains(event.target) && !emojiPicker.contains(event.target)) {
+            emojiPicker.style.display = 'none';
+        }
+    });
+
+</script>
+
+<style>
+    .card-body h5.card-title {
+        border-bottom: 2px solid #007bff; /* Thêm border dưới cho tiêu đề */
+        padding-bottom: 10px;
+        margin-bottom: 20px !important; /* Tăng khoảng cách dưới tiêu đề */
+    }
+
+    .comment-item {
+        padding: 15px;
+        border: 1px solid #e0e0e0; /* Thêm border nhẹ */
+        border-radius: 5px; /* Bo tròn góc */
+        margin-bottom: 15px; /* Khoảng cách giữa các bình luận */
+        background-color: #f9f9f9; /* Màu nền nhẹ */
+        transition: all 0.3s ease; /* Hiệu ứng hover */
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1); /* Thêm shadow nhẹ */
+    }
+
+        .comment-item:hover {
+            background-color: #f0f0f0; /* Đổi màu nền khi hover */
+        }
+
+        .comment-item .d-flex > .flex-shrink-0 {
+            margin-right: 15px; /* Khoảng cách giữa avatar và nội dung */
+        }
+
+        .comment-item h6 {
+            font-size: 1em; /* Kích thước font tên */
+            font-weight: bold;
+            color: #007bff; /* Màu xanh cho tên người dùng */
+        }
+
+        .comment-item small {
+            font-size: 0.8em; /* Kích thước font thời gian */
+            color: #6c757d; /* Màu xám cho thời gian */
+        }
+
+        .comment-item p {
+            margin-top: 5px; /* Khoảng cách giữa tên/thời gian và nội dung bình luận */
+            margin-bottom: 0; /* Loại bỏ margin dưới cùng của đoạn văn */
+            line-height: 1.5; /* Tăng khoảng cách dòng */
+        }
+
+    /* Style cho form bình luận */
+    #commentForm .form-group textarea {
+        resize: vertical; /* Chỉ cho phép resize theo chiều dọc */
+    }
+
+    #emojiPicker span {
+        cursor: pointer;
+        margin: 2px;
+        font-size: 1.2em;
+        display: inline-block; /* Hiển thị inline để tạo grid */
+    }
+
+    #emojiPicker {
+        max-width: 200px; /* Giới hạn chiều rộng picker */
+        display: flex; /* Sử dụng flexbox để căn chỉnh */
+        flex-wrap: wrap; /* Cho phép xuống dòng */
+    }
+</style>

@@ -1,0 +1,67 @@
+﻿@model QuanLiThuVien.Models.NguoiDung
+
+@{
+    ViewBag.Title = "Thông Tin Tài Khoản";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">Thông Tin Tài Khoản</h2>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ThongBao"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-center mb-4">
+                    @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+                    {
+                        <img src="@Url.Content("~/Uploads/AnhDaiDien/" + Model.AnhDaiDien)"
+                             alt="Ảnh đại diện"
+                             class="img-fluid rounded-circle shadow"
+                             style="max-width: 200px; height: 200px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <img src="@Url.Content("~/Images/default-avatar.png")"
+                             alt="Chưa có ảnh đại diện"
+                             class="img-fluid rounded-circle shadow"
+                             style="max-width: 200px; height: 200px; object-fit: cover;" />
+                        <p class="text-muted mt-2">Chưa có ảnh đại diện</p>
+                    }
+                </div>
+                <div class="col-md-8">
+                    <p><strong>Tài Khoản:</strong> @Model.TaiKhoan</p>
+                    <p><strong>Họ Tên:</strong> @Model.HoTen</p>
+                    <p><strong>Email:</strong> @Model.Email</p>
+                    <p><strong>Số Điện Thoại:</strong> @Model.SoDienThoai</p>
+                    <p><strong>Địa Chỉ:</strong> @Model.DiaChi</p>
+                    <p><strong>Loại Người Dùng:</strong> @Model.LoaiNguoiDung</p>
+                    <p>
+                        <strong>Ngày Đăng Ký:</strong>
+                        @(Model.NgayDangKy != null ? Model.NgayDangKy.ToString("dd/MM/yyyy") : "Chưa cập nhật")
+                    </p>
+                    <p>
+                        <strong>Trạng Thái:</strong>
+                        @if (Model.TrangThai)
+                        {
+                            <span class="text-success">Đang hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Bị khóa</span>
+                        }
+                    </p>
+
+                    <a href="@Url.Action("Edit", "NguoiDung", new { id = Model.MaNguoiDung })" class="btn btn-primary mt-3">
+                        Cập nhật thông tin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

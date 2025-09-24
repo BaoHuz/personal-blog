@@ -1,0 +1,118 @@
+﻿@model QuanLiThuVien.Models.NguoiDung
+
+@{
+    ViewBag.Title = "Đăng nhập";
+}
+
+<style>
+    .login-container {
+        max-width: 400px;
+        background: #ffffff;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        margin: 0 auto;
+        transition: transform 0.2s ease;
+    }
+
+        .login-container:hover {
+            transform: translateY(-3px);
+        }
+
+    .form-control {
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 6px rgba(0, 123, 255, 0.2);
+        }
+
+    .btn-primary {
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 1rem;
+        width: 100%;
+        transition: background-color 0.2s ease;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .text-danger {
+        font-size: 0.85rem;
+    }
+
+    .alert {
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .form-label {
+        font-weight: 500;
+    }
+
+    .password-container {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: #6c757d;
+    }
+</style>
+
+<div class="login-container">
+    <h2 class="text-center mb-4">Đăng nhập</h2>
+
+    <!-- Thông báo lỗi -->
+    @if (ViewBag.ThongBao != null)
+    {
+        <div class="alert alert-danger text-center">
+            @ViewBag.ThongBao
+        </div>
+    }
+
+    @using (Html.BeginForm("Login", "NguoiDung", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-group mb-3">
+            @Html.TextBox("TaiKhoan", null, new { @class = "form-control", placeholder = "Tên tài khoản" })
+        </div>
+
+        <div class="form-group mb-3">
+            <div class="password-container">
+                @Html.Password("MatKhau", null, new { @class = "form-control", placeholder = "Mật khẩu", id = "password" })
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+
+        <p class="text-center mt-3">
+            Chưa có tài khoản? @Html.ActionLink("Đăng ký", "Register", "NguoiDung", null, new { @class = "text-primary text-decoration-none" })
+        </p>
+    }
+</div>
+
+<script>
+    function togglePassword() {
+        const passwordField = document.getElementById("password");
+        const toggleIcon = document.querySelector(".toggle-password");
+        if (passwordField.type === "password") {
+            passwordField.type = "text";
+            toggleIcon.textContent = "🙈";
+        } else {
+            passwordField.type = "password";
+            toggleIcon.textContent = "👁️";
+        }
+    }
+</script>

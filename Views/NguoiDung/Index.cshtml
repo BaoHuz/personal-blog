@@ -1,0 +1,192 @@
+﻿@model IEnumerable<QuanLiThuVien.Models.NguoiDung>
+
+@{
+    ViewBag.Title = "Danh sách người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Danh sách người dùng</h3>
+                <a href="@Url.Action("Create")" class="btn btn-light">
+                    <i class="fas fa-plus"></i> Thêm người dùng mới
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm...">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-secondary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="statusFilter" class="form-control">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="true">Hoạt động</option>
+                        <option value="false">Khóa</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select id="roleFilter" class="form-control">
+                        <option value="">Tất cả vai trò</option>
+                        <option value="Admin">Admin</option>
+                        <option value="DocGia">Độc giả</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover" id="userTable">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.HoTen)</th>
+                            <th>@Html.DisplayNameFor(model => model.TaiKhoan)</th>
+                            <th>@Html.DisplayNameFor(model => model.Email)</th>
+                            <th>@Html.DisplayNameFor(model => model.SoDienThoai)</th>
+                            <th>@Html.DisplayNameFor(model => model.LoaiNguoiDung)</th>
+                            <th>@Html.DisplayNameFor(model => model.TrangThai)</th>
+                            <th>@Html.DisplayNameFor(model => model.NgayDangKy)</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <div class="alert alert-info mb-0">
+                                        <i class="fas fa-info-circle"></i> Không có dữ liệu người dùng
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(item.AnhDaiDien))
+                                        {
+                                            <img src="@Url.Content("~/Uploads/AnhDaiDien/" + item.AnhDaiDien)" alt="Ảnh đại diện" class="img-fluid rounded-circle mr-2 shadow" style="width: 40px; height: 40px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="@Url.Content("~/Content/Images/default-avatar.png")" alt="Ảnh mặc định" class="img-fluid rounded-circle mr-2 shadow" style="width: 40px; height: 40px; object-fit: cover;" />
+                                        }
+                                        <span>@Html.DisplayFor(modelItem => item.HoTen)</span>
+                                    </div>
+                                </td>
+                                <td>@Html.DisplayFor(modelItem => item.TaiKhoan)</td>
+                                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                                <td>@Html.DisplayFor(modelItem => item.SoDienThoai)</td>
+                                <td>
+                                    <span class="badge @(item.LoaiNguoiDung == "Admin" ? "badge-danger text-dark" : "badge-info text-dark")">
+                                        @Html.DisplayFor(modelItem => item.LoaiNguoiDung)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge @(item.TrangThai ? "badge-success text-dark" : "badge-secondary text-dark")">
+                                        @(item.TrangThai ? "Hoạt động" : "Khóa")
+                                    </span>
+                                </td>
+                                <td>@item.NgayDangKy.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="@Url.Action("Details", new { id = item.MaNguoiDung })"
+                                           class="btn btn-info btn-sm" title="Chi tiết">
+                                            <i class="fas fa-info-circle"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = item.MaNguoiDung })"
+                                           class="btn btn-warning btn-sm" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm" title="Xóa"
+                                                onclick="confirmDelete(@item.MaNguoiDung)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Xác nhận xóa -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận xóa</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa người dùng này?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Xóa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo DataTable
+            var table = $('#userTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Vietnamese.json"
+                },
+                "pageLength": 10,
+                "order": [[0, "asc"]],
+                "columnDefs": [
+                    { "orderable": false, "targets": 7 }
+                ]
+            });
+
+            // Tìm kiếm
+            $('#searchInput').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+
+            // Lọc theo trạng thái
+            $('#statusFilter').on('change', function () {
+                table.column(5).search(this.value).draw();
+            });
+
+            // Lọc theo vai trò
+            $('#roleFilter').on('change', function () {
+                table.column(4).search(this.value).draw();
+            });
+        });
+
+        // Xử lý xóa người dùng
+        let userIdToDelete = null;
+
+        function confirmDelete(id) {
+            userIdToDelete = id;
+            $('#deleteModal').modal('show');
+        }
+
+        $('#confirmDeleteBtn').click(function () {
+            if (userIdToDelete) {
+                window.location.href = '@Url.Action("Delete")/' + userIdToDelete;
+            }
+        });
+    </script>
+}

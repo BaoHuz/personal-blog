@@ -1,0 +1,221 @@
+﻿@model QuanLiThuVien.Models.MuonSach
+
+@{
+    ViewBag.Title = "Thêm Mượn Sách";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <h3 class="text-center mb-0 fw-bold">
+                        <i class="fas fa-book-reader me-2"></i>Thêm Mượn Sách Mới
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-4">
+                            <!-- Mã Sách -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    @Html.EditorFor(model => model.MaSach, new { htmlAttributes = new { @class = "form-control form-control-lg", placeholder = "Nhập mã sách" } })
+                                    <label for="MaSach">
+                                        <i class="fas fa-barcode me-2"></i>Mã Sách
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.MaSach, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Mã Độc Giả -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    @Html.EditorFor(model => model.MaDocGia, new { htmlAttributes = new { @class = "form-control form-control-lg", placeholder = "Nhập mã độc giả" } })
+                                    <label for="MaDocGia">
+                                        <i class="fas fa-user me-2"></i>Mã Độc Giả
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.MaDocGia, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Số Lượng -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    @Html.EditorFor(model => model.SoLuong, new { htmlAttributes = new { @class = "form-control form-control-lg", type = "number", min = "1", placeholder = "Nhập số lượng" } })
+                                    <label for="SoLuong">
+                                        <i class="fas fa-sort-numeric-up me-2"></i>Số Lượng
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.SoLuong, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Ngày Mượn -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    @Html.EditorFor(model => model.NgayMuon, new { htmlAttributes = new { @class = "form-control form-control-lg", type = "date" } })
+                                    <label for="NgayMuon">
+                                        <i class="fas fa-calendar-plus me-2"></i>Ngày Mượn
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.NgayMuon, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Ngày Trả -->
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    @Html.EditorFor(model => model.NgayTra, new { htmlAttributes = new { @class = "form-control form-control-lg", type = "date" } })
+                                    <label for="NgayTra">
+                                        <i class="fas fa-calendar-check me-2"></i>Ngày Trả
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.NgayTra, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Tình Trạng -->
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    @Html.DropDownListFor(model => model.TinhTrang,
+                                        new SelectList(new[] { "Đang mượn", "Đã trả", "Quá hạn" }),
+                                        "-- Chọn tình trạng --",
+                                        new { @class = "form-select" })
+                                    <label for="TinhTrang">
+                                        <i class="fas fa-info-circle me-2"></i>Tình Trạng
+                                    </label>
+                                    @Html.ValidationMessageFor(model => model.TinhTrang, "", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+
+                            <!-- Nút Submit -->
+                            <div class="col-12 text-center mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg px-5 me-3 rounded-pill">
+                                    <i class="fas fa-save me-2"></i>Thêm Mượn Sách
+                                </button>
+                                <a href="@Url.Action("Index", "MuonSach")" class="btn btn-secondary btn-lg px-5 rounded-pill">
+                                    <i class="fas fa-arrow-left me-2"></i>Quay Lại
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+    }
+
+    .form-floating {
+        position: relative;
+    }
+
+        /* Base styles for form-control and form-select in form-floating */
+        .form-floating > .form-control,
+        .form-floating > .form-select {
+            height: calc(3.5rem + 2px); /* Standard form-floating height */
+            line-height: 1.25;
+            padding: 1rem 0.75rem; /* Standard padding */
+            font-size: 1rem; /* Standard font size */
+            border: 2px solid #e3e6f0;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        /* Large size styles for form-control in form-floating */
+        .form-floating > .form-control {
+            height: calc(4.5rem + 2px); /* Increased height for large size */
+            padding: 1.25rem 0.75rem; /* Increased padding */
+            font-size: 1.25rem; /* Increased font size */
+        }
+
+        /* Large size styles for form-select in form-floating */
+        .form-floating > .form-select {
+            height: calc(4.5rem + 2px); /* Match form-control large height */
+            padding: 1.25rem 2.25rem 1.25rem 0.75rem; /* Adjusted padding for large select */
+            font-size: 1.25rem; /* Match form-control large font size */
+        }
+
+        .form-floating > label {
+            padding: 1rem 0.75rem; /* Standard padding */
+            font-size: 1rem; /* Standard font size */
+            color: #6c757d;
+        }
+
+        /* Label position when floated for both */
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-select:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label,
+        .form-floating > .form-select:not(:placeholder-shown) ~ label {
+            transform: scale(0.85) translateY(-0.75rem) translateX(0.15rem); /* Adjusted transform for larger inputs */
+            color: #4e73df;
+        }
+
+        /* Adjust padding-top and padding-bottom for form-select when floated label is visible */
+        .form-floating > .form-select:not(:placeholder-shown),
+        .form-floating > .form-select:focus {
+            padding-top: 1.875rem; /* Adjusted padding-top for large select */
+            padding-bottom: 0.875rem; /* Adjusted padding-bottom for large select */
+        }
+
+    .btn {
+        transition: all 0.4s ease;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        border: none;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(45deg, #858796, #60616f);
+        border: none;
+    }
+
+    .text-danger {
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+    }
+
+    .form-select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 16px 12px;
+    }
+
+        .form-select:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.25rem rgba(78,115,223,0.25);
+        }
+
+    .card {
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+</style>

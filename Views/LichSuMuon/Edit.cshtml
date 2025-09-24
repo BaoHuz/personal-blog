@@ -1,0 +1,302 @@
+﻿@model QuanLiThuVien.Models.LichSuMuon
+
+@{
+    ViewBag.Title = "Chỉnh sửa Lịch Sử Mượn";
+    var user = Session["NguoiDung"] as QuanLiThuVien.Models.NguoiDung;
+    var isAdmin = user != null && user.LoaiNguoiDung == "Admin";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-warning text-white py-4">
+                    <h3 class="text-center mb-0 fw-bold">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa Lịch Sử Mượn
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        @Html.HiddenFor(model => model.MaMuon)
+                        @Html.HiddenFor(model => model.MaLichSuMuon)
+
+                        <div class="row g-5">
+                            <!-- Cột 1: Ảnh sách -->
+                            <div class="col-md-4">
+                                <div class="book-image-container h-100 d-flex flex-column align-items-center justify-content-center p-4">
+                                    <div class="book-image-wrapper position-relative">
+                                        @if (!string.IsNullOrEmpty(Model.MuonSach.Sach.HinhAnh))
+                                        {
+                                            <img src="~/Uploads/@Model.MuonSach.Sach.HinhAnh" alt="@Model.MuonSach.Sach.TenSach"
+                                                 class="img-fluid rounded-3 shadow-lg book-image" style="max-width: 220px;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="~/Content/Images/default-book.jpg" alt="Default Book"
+                                                 class="img-fluid rounded-3 shadow-lg book-image" style="max-width: 220px;" />
+                                        }
+                                        <div class="book-overlay"></div>
+                                    </div>
+                                    <div class="mt-4 text-center">
+                                        <h4 class="text-primary fw-bold mb-2">@Model.MuonSach.Sach.TenSach</h4>
+                                        <span class="badge bg-gradient-info rounded-pill px-3 py-2">
+                                            <i class="fas fa-book me-1"></i>Số lượng: @Model.MuonSach.SoLuong
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cột 2: Thông tin mượn sách và form chỉnh sửa -->
+                            <div class="col-md-8">
+                                <div class="row g-4">
+                                    <!-- Thông tin không chỉnh sửa -->
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label"><i class="fas fa-hashtag me-2"></i>Mã Mượn Gốc</div>
+                                            <div class="info-value">@Model.MaMuon</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label"><i class="fas fa-user me-2"></i>Độc Giả</div>
+                                            <div class="info-value">@Model.MuonSach.DocGia.HoTen</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label"><i class="fas fa-calendar-plus me-2"></i>Ngày Mượn</div>
+                                            <div class="info-value">@Model.NgayMuon.ToString("dd/MM/yyyy")</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label"><i class="fas fa-calendar-check me-2"></i>Ngày Trả Dự Kiến</div>
+                                            <div class="info-value">@Model.NgayTra.ToString("dd/MM/yyyy")</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Trường chỉnh sửa: Ngày Trả Thực Tế -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            @Html.EditorFor(model => model.NgayTraThucTe, new { htmlAttributes = new { @class = "form-control form-control-lg", type = "date", placeholder = "Ngày trả thực tế" } })
+                                            <label for="NgayTraThucTe"><i class="fas fa-calendar-alt me-2"></i>Ngày Trả Thực Tế</label>
+                                            @Html.ValidationMessageFor(model => model.NgayTraThucTe, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+
+                                    <!-- Trường chỉnh sửa: Phí Phạt -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            @Html.EditorFor(model => model.PhiPhat, new { htmlAttributes = new { @class = "form-control form-control-lg", type = "number", min = "0", placeholder = "Phí phạt" } })
+                                            <label for="PhiPhat"><i class="fas fa-money-bill-wave me-2"></i>Phí Phạt</label>
+                                            @Html.ValidationMessageFor(model => model.PhiPhat, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+
+                                    <!-- Trường chỉnh sửa: Tình Trạng -->
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            @Html.DropDownListFor(model => model.TinhTrang,
+                                                new SelectList(new[] { "Đang mượn", "Đã trả", "Quá hạn" }, Model.TinhTrang),
+                                                "-- Chọn tình trạng --",
+                                                new { @class = "form-select form-select-lg", placeholder = "Chọn tình trạng" })
+                                            <label for="TinhTrang"><i class="fas fa-info-circle me-2"></i>Tình Trạng</label>
+                                            @Html.ValidationMessageFor(model => model.TinhTrang, "", new { @class = "text-danger" })
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút lưu và hủy -->
+                        <div class="text-center mt-5">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 me-3 rounded-pill">
+                                <i class="fas fa-save me-2"></i>Lưu thay đổi
+                            </button>
+                            <a href="@Url.Action("Index")" class="btn btn-secondary btn-lg px-5 rounded-pill">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
+<style>
+    .bg-gradient-warning {
+        background: linear-gradient(45deg, #f6c23e, #d4a31c);
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(45deg, #36b9cc, #1a8997);
+    }
+
+    .book-image-container {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        transition: all 0.4s ease;
+    }
+
+        .book-image-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+    .book-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+    }
+
+    .book-image {
+        transition: all 0.4s ease;
+        border: 8px solid #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+        .book-image:hover {
+            transform: scale(1.08);
+        }
+
+    .book-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.3));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .book-image-wrapper:hover .book-overlay {
+        opacity: 1;
+    }
+
+    .info-item {
+        padding: 1rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa; /* Light background for info items */
+        border: 1px solid #e9ecef;
+    }
+
+        .info-item:hover {
+            background: #e9ecef; /* Darker background on hover */
+            transform: translateX(3px); /* Slight move on hover */
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .form-floating > .form-control,
+    .form-floating > .form-select {
+        height: calc(3.8rem + 2px);
+        line-height: 1.25;
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .form-floating > .form-control:focus,
+        .form-floating > .form-select:focus {
+            border-color: #4e73df;
+            box-shadow: 0 0 0 0.25rem rgba(78,115,223,0.25);
+        }
+
+    .form-floating > label {
+        padding: 1rem 1.25rem;
+        font-size: 1.1rem;
+        color: #6c757d;
+    }
+
+    .btn {
+        transition: all 0.4s ease;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        border: none;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(45deg, #858796, #60616f);
+        border: none;
+    }
+
+    .card {
+        transition: all 0.4s ease;
+    }
+
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+        }
+
+    .badge {
+        font-size: 1rem;
+        font-weight: 500;
+        padding: 0.6em 1.2em;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-control:read-only {
+        background-color: #f8f9fa;
+        cursor: not-allowed;
+    }
+
+    .form-select {
+        cursor: pointer;
+    }
+
+    .text-danger {
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+    textarea.form-control {
+        height: auto;
+    }
+</style>

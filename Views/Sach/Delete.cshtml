@@ -1,0 +1,171 @@
+﻿@model QuanLiThuVien.Models.Sach
+
+@{
+    ViewBag.Title = "Xóa Sách";
+}
+
+<div class="page-header text-center">
+    <h2 class="text-danger mb-3">
+        <i class="fas fa-trash-alt me-2"></i>Xóa Sách
+    </h2>
+    <h4 class="text-warning mb-4">Bạn có chắc chắn muốn xóa sách này? Thao tác này không thể hoàn tác.</h4>
+</div>
+
+<div class="card shadow-lg border-0 rounded-lg">
+    <div class="card-header bg-danger text-white py-3">
+        <h5 class="mb-0">
+            <i class="fas fa-info-circle me-2"></i>Thông tin sách
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="row">
+            <!-- Cột 1: Ảnh sách -->
+            <div class="col-md-4 text-center">
+                <div class="book-image-container">
+                    <div class="image-wrapper">
+                        @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                        {
+                            <img src="~/Uploads/@Model.HinhAnh" class="img-fluid rounded book-image" alt="@Model.TenSach">
+                        }
+                        else
+                        {
+                            <img src="~/Content/Images/default-book.jpg" class="img-fluid rounded book-image" alt="Default Book">
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột 2: Thông tin sách -->
+            <div class="col-md-8">
+                <dl class="row detail-list">
+                    <dt class="col-sm-4">Mã Sách:</dt>
+                    <dd class="col-sm-8">@Model.MaSach</dd>
+
+                    <dt class="col-sm-4">Tên Sách:</dt>
+                    <dd class="col-sm-8">@Model.TenSach</dd>
+
+                    <dt class="col-sm-4">Tác Giả:</dt>
+                    <dd class="col-sm-8">@Model.TacGia</dd>
+
+                    <dt class="col-sm-4">Thể Loại:</dt>
+                    <dd class="col-sm-8">@Model.TheLoai</dd>
+
+                    <dt class="col-sm-4">Năm Xuất Bản:</dt>
+                    <dd class="col-sm-8">@Model.NamXuatBan</dd>
+
+                    <dt class="col-sm-4">Tình Trạng:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.TinhTrang == "Có sẵn")
+                        {
+                            <span class="badge bg-success">@Model.TinhTrang</span>
+                        }
+                        else if (Model.TinhTrang == "Đang mượn")
+                        {
+                            <span class="badge bg-warning">@Model.TinhTrang</span>
+                        }
+                        else if (Model.TinhTrang == "Hỏng" || Model.TinhTrang == "Mất")
+                        {
+                            <span class="badge bg-danger">@Model.TinhTrang</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@Model.TinhTrang</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Nút xác nhận xóa -->
+        @using (Html.BeginForm("Delete", "Sach", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.MaSach)
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-danger btn-lg px-4 me-2">
+                    <i class="fas fa-trash me-2"></i>Xác nhận Xóa
+                </button>
+                <a href="@Url.Action("Index", "Sach")" class="btn btn-secondary btn-lg px-4">
+                    <i class="fas fa-times me-2"></i>Hủy bỏ
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .card {
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .book-image-container {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .image-wrapper {
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .book-image {
+        transition: transform 0.3s ease;
+        max-width: 100%;
+        height: auto;
+    }
+
+        .book-image:hover {
+            transform: scale(1.05);
+        }
+
+    .detail-list dt {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .detail-list dd {
+        margin-bottom: 0.8rem;
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5c636a;
+            border-color: #565e64;
+        }
+</style>

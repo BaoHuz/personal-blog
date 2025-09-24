@@ -1,0 +1,257 @@
+﻿@model QuanLiThuVien.Models.Sach
+
+@{
+    ViewBag.Title = "Thêm Sách Mới";
+}
+
+<div class="page-header text-center">
+    <h2 class="text-primary mb-4">
+        <i class="fas fa-plus-circle me-2"></i>Thêm Sách Mới
+    </h2>
+</div>
+
+<div class="card shadow-lg border-0 rounded-lg">
+    <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0">
+            <i class="fas fa-book me-2"></i>Thông tin sách mới
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        @using (Html.BeginForm("Create", "Sach", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="row">
+                <!-- Cột 1: Upload ảnh -->
+                <div class="col-md-4 text-center">
+                    <div class="book-image-container">
+                        <div class="image-wrapper">
+                            <img id="previewImage" src="~/Content/Images/default-book.jpg" class="img-fluid rounded book-image" style="max-width: 200px;" alt="Ảnh Sách Mặc Định">
+                        </div>
+                        <div class="mt-4">
+                            <div class="custom-file-upload">
+                                <input type="file" name="HinhAnhFile" id="HinhAnhFile" class="form-control-file" accept="image/*" />
+                                <label for="HinhAnhFile" class="btn btn-outline-primary btn-sm mt-2">
+                                    <i class="fas fa-upload me-1"></i>Chọn ảnh
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-info-circle me-1"></i>Chọn ảnh sách (nếu có).
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột 2: Thông tin sách -->
+                <div class="col-md-8">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TenSach, "Tên Sách", htmlAttributes: new { @class = "control-label" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-book"></i></span>
+                                    @Html.TextBoxFor(model => model.TenSach, new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.TenSach, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TacGia, "Tác Giả", htmlAttributes: new { @class = "control-label" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user-edit"></i></span>
+                                    @Html.TextBoxFor(model => model.TacGia, new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.TacGia, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TheLoai, "Thể Loại", htmlAttributes: new { @class = "control-label" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-tags"></i></span>
+                                    @Html.TextBoxFor(model => model.TheLoai, new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.TheLoai, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.NamXuatBan, "Năm Xuất Bản", htmlAttributes: new { @class = "control-label" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    @Html.TextBoxFor(model => model.NamXuatBan, new { @class = "form-control", type = "number", min = "1900", max = "2100" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.NamXuatBan, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TinhTrang, "Tình Trạng", htmlAttributes: new { @class = "control-label" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-info-circle"></i></span>
+                                    @Html.DropDownListFor(model => model.TinhTrang,
+                                       new SelectList(new[] { "Có sẵn", "Đang mượn", "Hỏng", "Mất" }),
+                                       "Chọn tình trạng",
+                                       new { @class = "form-control" })
+                                </div>
+                                @Html.ValidationMessageFor(model => model.TinhTrang, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            @* Empty column for spacing or future use *@
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nút Thêm và Hủy -->
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success btn-lg px-4 me-2">
+                    <i class="fas fa-plus me-2"></i>Thêm Sách
+                </button>
+                <a href="@Url.Action("Index", "Sach")" class="btn btn-secondary btn-lg px-4">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        // JavaScript to display image preview
+        $('#HinhAnhFile').change(function(){
+            const file = this.files[0];
+            if (file){
+                let reader = new FileReader();
+                reader.onload = function(event){
+                    $('#previewImage').attr('src', event.target.result);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}
+
+<style>
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .card {
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .book-image-container {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .image-wrapper {
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .book-image {
+        transition: transform 0.3s ease;
+        max-width: 100%;
+        height: auto;
+    }
+
+        .book-image:hover {
+            transform: scale(1.05);
+        }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .control-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #495057;
+    }
+
+    .input-group-text {
+        background-color: #f8f9fa;
+        border-right: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+
+        .input-group .form-control:focus {
+            border-color: #ced4da;
+            box-shadow: none;
+        }
+
+    .text-danger {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .custom-file-upload {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .custom-file-upload input[type="file"] {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 100%;
+            min-height: 100%;
+            font-size: 100px;
+            text-align: right;
+            opacity: 0;
+            outline: none;
+            cursor: pointer;
+            display: block;
+        }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-secondary:hover {
+            background-color: #5c636a;
+            border-color: #565e64;
+        }
+</style>

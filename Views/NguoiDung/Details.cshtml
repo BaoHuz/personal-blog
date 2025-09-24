@@ -1,0 +1,116 @@
+﻿@model QuanLiThuVien.Models.NguoiDung
+
+@{
+    ViewBag.Title = "Chi tiết người dùng";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0"><i class="fas fa-user me-2"></i>Chi tiết người dùng</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <!-- Cột 1: Ảnh đại diện -->
+                        <div class="col-md-5 text-center">
+                            <div class="avatar-container p-3 rounded-3 shadow-sm bg-light">
+                                @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+                                {
+                                    <img src="@Url.Content("~/Uploads/AnhDaiDien/" + Model.AnhDaiDien)"
+                                         alt="Ảnh đại diện"
+                                         class="img-fluid rounded-circle mb-2 border border-2 border-primary"
+                                         style="width: 180px; height: 180px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <img src="@Url.Content("~/Content/Images/default-avatar.png")"
+                                         alt="Ảnh đại diện mặc định"
+                                         class="img-fluid rounded-circle mb-2 border border-2 border-secondary"
+                                         style="width: 180px; height: 180px; object-fit: cover;" />
+                                }
+                                <p class="text-muted mb-0">Ảnh đại diện</p>
+                            </div>
+                        </div>
+
+                        <!-- Cột 2: Thông tin chi tiết -->
+                        <div class="col-md-7">
+                            <h5 class="text-primary mb-3"><i class="fas fa-info-circle me-2"></i>Thông tin tài khoản:</h5>
+                            <dl class="row detail-list g-2">
+                                <dt class="col-sm-5"><i class="fas fa-id-badge me-1"></i> Mã Người Dùng:</dt>
+                                <dd class="col-sm-7 text-break">@Model.MaNguoiDung</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-user me-1"></i> Tài khoản:</dt>
+                                <dd class="col-sm-7 text-break">@Model.TaiKhoan</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-signature me-1"></i> Họ tên:</dt>
+                                <dd class="col-sm-7 text-break">@Model.HoTen</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-envelope me-1"></i> Email:</dt>
+                                <dd class="col-sm-7 text-break">@Model.Email</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-phone me-1"></i> Số điện thoại:</dt>
+                                <dd class="col-sm-7 text-break">@Model.SoDienThoai</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-map-marker-alt me-1"></i> Địa chỉ:</dt>
+                                <dd class="col-sm-7 text-break">@Model.DiaChi</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-user-tag me-1"></i> Loại người dùng:</dt>
+                                <dd class="col-sm-7 text-break">@Model.LoaiNguoiDung</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-calendar-alt me-1"></i> Ngày đăng ký:</dt>
+                                <dd class="col-sm-7 text-break">@Model.NgayDangKy.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-5"><i class="fas fa-info-circle me-1"></i> Trạng thái:</dt>
+                                <dd class="col-sm-7 text-break">
+                                    @if (Model.TrangThai)
+                                    {
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Kích hoạt</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Khóa</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.MaNguoiDung }, new { @class = "btn btn-primary btn-lg px-5 me-3 rounded-pill" })
+                        @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-outline-secondary btn-lg px-5 rounded-pill" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-container {
+        transition: all 0.3s ease-in-out;
+    }
+
+        .avatar-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+    .detail-list dt {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .detail-list dd {
+        margin-bottom: 0.8rem;
+    }
+
+    .btn {
+        transition: all 0.3s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+</style>

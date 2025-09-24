@@ -1,0 +1,22 @@
+﻿@model QuanLiThuVien.Models.DocGia
+
+<h2>Chi tiết Độc Giả</h2>
+
+<div>
+    <h4>@Model.HoTen</h4>
+    <dl class="dl-horizontal">
+        <dt>Email:</dt>
+        <dd>@Model.Email</dd>
+
+        <dt>Số Điện Thoại:</dt>
+        <dd>@Model.SoDienThoai</dd>
+
+        <dt>Địa Chỉ:</dt>
+        <dd>@Model.DiaChi</dd>
+    </dl>
+</div>
+
+<p>
+    @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.MaDocGia }, new { @class = "btn btn-warning" }) |
+    @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-secondary" })
+</p>

@@ -1,0 +1,58 @@
+﻿@model IEnumerable<QuanLiThuVien.Models.Sach>
+@using QuanLiThuVien.Models
+
+@{
+    var user = Session["NguoiDung"] as NguoiDung;
+    var isAdmin = user != null && user.LoaiNguoiDung == "Admin";
+}
+
+<h2 class="text-center text-primary">Danh sách Sách</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th class="text-center">Hình Ảnh</th>
+            <th>Tên Sách</th>
+            <th>Tác Giả</th>
+            <th>Thể Loại</th>
+            <th>Năm Xuất Bản</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MaSach</td>
+                <td class="text-center">
+                    <img src="@Url.Content("~/Uploads/" + (string.IsNullOrEmpty(item.HinhAnh) ? "default.jpg" : item.HinhAnh))" alt="Ảnh sách" style="width: 60px; height: 80px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(52,152,219,0.10);" />
+                </td>
+                <td>@item.TenSach</td>
+                <td>@item.TacGia</td>
+                <td>@item.TheLoai</td>
+                <td>@item.NamXuatBan</td>
+                <td>
+                    @Html.ActionLink("Chi tiết", "Details", new { id = item.MaSach }, new { @class = "btn btn-info btn-sm" })
+
+                    @if (isAdmin)
+                    {
+                        @: |
+                        @Html.ActionLink("Sửa", "Edit", new { id = item.MaSach }, new { @class = "btn btn-warning btn-sm" })
+                        @: |
+                        @Html.ActionLink("Xóa", "Delete", new { id = item.MaSach }, new { @class = "btn btn-danger btn-sm" })
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (isAdmin)
+{
+    <div class="text-end">
+        <a href="@Url.Action("Create")" class="btn btn-success">
+            <i class="fas fa-plus"></i> Thêm Sách mới
+        </a>
+    </div>
+}

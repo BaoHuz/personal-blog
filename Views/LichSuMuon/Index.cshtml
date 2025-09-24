@@ -1,0 +1,221 @@
+﻿@model IEnumerable<QuanLiThuVien.Models.LichSuMuon>
+
+@{
+    ViewBag.Title = "Lịch Sử Mượn Sách";
+    var user = Session["NguoiDung"] as QuanLiThuVien.Models.NguoiDung;
+    var isAdmin = user != null && user.LoaiNguoiDung == "Admin";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Lịch Sử Mượn Sách</h2>
+
+    <!-- Tìm kiếm và lọc -->
+    <div class="card mb-4">
+        <div class="card-body">
+            @using (Html.BeginForm("Index", "LichSuMuon", FormMethod.Get))
+            {
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Tìm kiếm:</label>
+                            <input type="text" name="searchString" class="form-control" placeholder="Tên sách, mã mượn..." value="@ViewBag.CurrentFilter">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Tình trạng:</label>
+                            <select name="statusFilter" class="form-control">
+                                <option value="">Tất cả</option>
+                                <option value="Đang mượn" @(ViewBag.CurrentStatus == "Đang mượn" ? "selected" : "")>Đang mượn</option>
+                                <option value="Đã trả" @(ViewBag.CurrentStatus == "Đã trả" ? "selected" : "")>Đã trả</option>
+                                <option value="Chưa trả" @(ViewBag.CurrentStatus == "Chưa trả" ? "selected" : "")>Chưa trả</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Từ ngày:</label>
+                            <input type="date" name="fromDate" class="form-control" value="@ViewBag.CurrentFromDate">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Đến ngày:</label>
+                            <input type="date" name="toDate" class="form-control" value="@ViewBag.CurrentToDate">
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col text-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-1"></i> Lọc
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-redo me-1"></i> Đặt lại
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Thống kê -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Tổng số</h5>
+                    <h3 class="card-text">@Model.Count()</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Đang mượn</h5>
+                    <h3 class="card-text">@Model.Count(m => m.MuonSach.TinhTrang == "Đang mượn" && m.NgayTraThucTe == null)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Đã trả</h5>
+                    <h3 class="card-text">@Model.Count(m => m.MuonSach.TinhTrang == "Đã trả" && m.NgayTraThucTe != null)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Chưa trả</h5>
+                    <h3 class="card-text">@Model.Count(m => m.MuonSach.TinhTrang == "Chưa trả" && m.NgayTraThucTe == null)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng danh sách -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Mã Mượn</th>
+                            <th>Mã Sách</th>
+                            <th>Tên Sách</th>
+                            <th>Mã Độc Giả</th>
+                            <th>Họ Tên</th>
+                            <th>Số Lượng</th>
+                            <th>Ngày Mượn</th>
+                            <th>Ngày Trả Dự Kiến</th>
+                            <th>Ngày Trả Thực Tế</th>
+                            <th>Tình Trạng</th>
+                            <th>Phí Phạt</th>
+                            @if (isAdmin)
+                            {
+                                <th>Thao tác</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.MaMuon</td>
+                                <td>@item.MuonSach.Sach.MaSach</td>
+                                <td>@item.MuonSach.Sach.TenSach</td>
+                                <td>@item.MuonSach.DocGia.MaDocGia</td>
+                                <td>@item.MuonSach.DocGia.HoTen</td>
+                                <td>@item.MuonSach.SoLuong</td>
+                                <td>@item.NgayMuon.ToString("dd/MM/yyyy")</td>
+                                <td>@item.NgayTra.ToString("dd/MM/yyyy")</td>
+                                <td>@(item.NgayTraThucTe?.ToString("dd/MM/yyyy") ?? "Chưa trả")</td>
+                                <td>
+                                    @if (item.MuonSach.TinhTrang == "Đã trả")
+                                    {
+                                        <span class="badge bg-success">@item.MuonSach.TinhTrang</span>
+                                    }
+                                    else if (item.MuonSach.TinhTrang == "Chưa trả")
+                                    {
+                                        <span class="badge bg-danger">@item.MuonSach.TinhTrang</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">@item.MuonSach.TinhTrang</span>
+                                    }
+                                </td>
+                                <td>@(item.PhiPhat == 0 ? "0" : item.PhiPhat.ToString("N0")) VNĐ</td>
+                                @if (isAdmin)
+                                {
+                                    <td>
+                                        <div class="btn-group">
+                                            @Html.ActionLink("Chi tiết", "Details", new { id = item.MaLichSuMuon }, new { @class = "btn btn-info btn-sm" })
+                                            @Html.ActionLink("Sửa", "Edit", new { id = item.MaLichSuMuon }, new { @class = "btn btn-warning btn-sm" })
+                                            @Html.ActionLink("Xóa", "Delete", new { id = item.MaLichSuMuon }, new { @class = "btn btn-danger btn-sm" })
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="text-end mt-3">
+            <a href="@Url.Action("Create")" class="btn btn-success">
+                <i class="fas fa-plus"></i> Thêm Lịch Sử Mượn
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @* Remove client-side filtering script *@
+    @* $(document).ready(function () {
+            // Xử lý tìm kiếm và lọc
+            function filterTable() {
+                var searchText = $('#searchInput').val().toLowerCase();
+                var status = $('#statusFilter').val();
+                var fromDate = $('#fromDate').val();
+                var toDate = $('#toDate').val();
+
+                $('tbody tr').each(function () {
+                    var row = $(this);
+                    var text = row.text().toLowerCase();
+                    var rowStatus = row.find('td:eq(7) .badge').text().toLowerCase();
+                    var rowDate = new Date(row.find('td:eq(4)').text());
+
+                    var showRow = true;
+
+                    // Lọc theo từ khóa tìm kiếm
+                    if (searchText && !text.includes(searchText)) {
+                        showRow = false;
+                    }
+
+                    // Lọc theo trạng thái
+                    if (status && rowStatus !== status) {
+                        showRow = false;
+                    }
+
+                    // Lọc theo ngày
+                    if (fromDate && rowDate < new Date(fromDate)) {
+                        showRow = false;
+                    }
+                    if (toDate && rowDate > new Date(toDate)) {
+                        showRow = false;
+                    }
+
+                    row.toggle(showRow);
+                });
+            }
+
+            // Gắn sự kiện cho các input
+            $('#searchInput, #statusFilter, #fromDate, #toDate').on('input change', filterTable);
+        }); *@
+}

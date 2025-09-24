@@ -1,0 +1,281 @@
+﻿@model QuanLiThuVien.Models.MuonSach
+
+@{
+    ViewBag.Title = "Xóa Mượn Sách";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-gradient-danger text-white py-4">
+                    <h3 class="text-center mb-0 fw-bold">
+                        <i class="fas fa-trash-alt me-2"></i>Xóa Mượn Sách
+                    </h3>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-warning border-0 rounded-3 shadow-sm mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle fa-2x me-3 text-warning"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Cảnh báo!</h5>
+                                <p class="mb-0">Bạn có chắc chắn muốn xóa phiếu mượn sách này? Hành động này không thể hoàn tác.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-5">
+                        <!-- Cột ảnh -->
+                        <div class="col-md-4">
+                            <div class="book-image-container h-100 d-flex flex-column align-items-center justify-content-center p-4">
+                                <div class="book-image-wrapper position-relative">
+                                    @if (!string.IsNullOrEmpty(Model.Sach.HinhAnh))
+                                    {
+                                        <img src="~/Uploads/@Model.Sach.HinhAnh" alt="@Model.Sach.TenSach"
+                                             class="img-fluid rounded-3 shadow-lg book-image" style="max-width: 220px;" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/Content/Images/default-book.jpg" alt="Default Book"
+                                             class="img-fluid rounded-3 shadow-lg book-image" style="max-width: 220px;" />
+                                    }
+                                    <div class="book-overlay"></div>
+                                </div>
+                                <div class="mt-4 text-center">
+                                    <h4 class="text-primary fw-bold mb-2">@Model.Sach.TenSach</h4>
+                                    <span class="badge bg-gradient-info rounded-pill px-3 py-2">
+                                        <i class="fas fa-book me-1"></i>Số lượng: @Model.SoLuong
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cột thông tin -->
+                        <div class="col-md-8">
+                            <div class="info-container p-4 rounded-3 bg-light">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label">
+                                                <i class="fas fa-hashtag me-2"></i>Mã Mượn
+                                            </div>
+                                            <div class="info-value">@Model.MaMuon</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label">
+                                                <i class="fas fa-user me-2"></i>Độc Giả
+                                            </div>
+                                            <div class="info-value">@Model.DocGia.HoTen</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label">
+                                                <i class="fas fa-calendar-plus me-2"></i>Ngày Mượn
+                                            </div>
+                                            <div class="info-value">@Model.NgayMuon.ToString("dd/MM/yyyy")</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="info-item">
+                                            <div class="info-label">
+                                                <i class="fas fa-calendar-check me-2"></i>Ngày Trả
+                                            </div>
+                                            <div class="info-value">@Model.NgayTra.ToString("dd/MM/yyyy")</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="info-item">
+                                            <div class="info-label">
+                                                <i class="fas fa-info-circle me-2"></i>Tình Trạng
+                                            </div>
+                                            <div class="info-value">
+                                                @if (Model.TinhTrang == "Đang mượn")
+                                                {
+                                                    <span class="status-badge status-borrowing">
+                                                        <i class="fas fa-book-reader me-1"></i>@Model.TinhTrang
+                                                    </span>
+                                                }
+                                                else if (Model.TinhTrang == "Đã trả")
+                                                {
+                                                    <span class="status-badge status-returned">
+                                                        <i class="fas fa-check-circle me-1"></i>@Model.TinhTrang
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="status-badge status-overdue">
+                                                        <i class="fas fa-exclamation-circle me-1"></i>@Model.TinhTrang
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @using (Html.BeginForm())
+                            {
+                                @Html.AntiForgeryToken()
+                                @Html.HiddenFor(model => model.MaMuon)
+
+                                <div class="text-center mt-5">
+                                    <button type="submit" class="btn btn-danger btn-lg px-5 me-3 rounded-pill">
+                                        <i class="fas fa-trash-alt me-2"></i>Xác nhận xóa
+                                    </button>
+                                    <a href="@Url.Action("Index", "MuonSach")" class="btn btn-secondary btn-lg px-5 rounded-pill">
+                                        <i class="fas fa-times me-2"></i>Hủy
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-danger {
+        background: linear-gradient(45deg, #e74a3b, #be2617);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(45deg, #36b9cc, #1a8997);
+    }
+
+    .book-image-container {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        transition: all 0.4s ease;
+    }
+
+        .book-image-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+    .book-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+    }
+
+    .book-image {
+        transition: all 0.4s ease;
+        border: 8px solid #fff;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+        .book-image:hover {
+            transform: scale(1.08);
+        }
+
+    .book-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.3));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .book-image-wrapper:hover .book-overlay {
+        opacity: 1;
+    }
+
+    .info-container {
+        background: linear-gradient(145deg, #ffffff, #f8f9fa);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+
+    .info-item {
+        padding: 1rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+        .info-item:hover {
+            background: rgba(78,115,223,0.05);
+            transform: translateX(5px);
+        }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .info-value {
+        color: #2d3748;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 1rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .status-borrowing {
+        background: linear-gradient(45deg, #4e73df, #224abe);
+        color: white;
+    }
+
+    .status-returned {
+        background: linear-gradient(45deg, #1cc88a, #13855c);
+        color: white;
+    }
+
+    .status-overdue {
+        background: linear-gradient(45deg, #e74a3b, #be2617);
+        color: white;
+    }
+
+    .btn {
+        transition: all 0.4s ease;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+    .btn-danger {
+        background: linear-gradient(45deg, #e74a3b, #be2617);
+        border: none;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(45deg, #858796, #60616f);
+        border: none;
+    }
+
+    .badge {
+        font-size: 1rem;
+        font-weight: 500;
+        padding: 0.6em 1.2em;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .alert {
+        border-left: 4px solid #ffc107;
+    }
+
+        .alert i {
+            color: #ffc107;
+        }
+</style>
